@@ -8,7 +8,7 @@ function QuestionsDisplay({ questions, demo }) {
             <h2>Your Interview Questions</h2>
             {demo && (
                 <p className="demo-note">
-                    Demo mode: sample questions built from your résumé. Add an OpenAI API key for GPT-written ones.
+                    Demo mode: sample questions from templates, using your résumé and the job. Add an OpenAI API key for GPT-written ones.
                 </p>
             )}
             <ol className="questions-list">

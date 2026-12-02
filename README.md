@@ -96,7 +96,7 @@ cd AI_Interviewer
 
 ### 4. Demo Mode (no API key)
 
-Without an `OPENAI_API_KEY`, or with `DEMO_MODE=1`, the backend skips OpenAI. It still reads your résumé, but the parsed data and the questions come from simple rules and templates in `backend/demo.py`, so the full app works with no key and no cost. The results page notes when demo mode is on.
+Without an `OPENAI_API_KEY`, or with `DEMO_MODE=1`, the backend skips OpenAI. It still reads your résumé, then builds a sample interview from common interview questions in `backend/demo.py`: two questions about the résumé, technical questions matched to the type of role, and standard opening and behavioural questions. The full app works with no key and no cost. The results page notes when demo mode is on.
 
 Other optional settings in `backend/.env`: `OPENAI_MODEL` (default `gpt-3.5-turbo`), `PORT` (default `5000`) and `FRONTEND_ORIGINS` (default `http://localhost:3000,http://127.0.0.1:3000`).
 

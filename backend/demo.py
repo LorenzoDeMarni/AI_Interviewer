@@ -10,6 +10,7 @@ KNOWN_SKILLS = [
     "Python", "C++", "C", "Java", "JavaScript", "TypeScript", "React", "Node.js", "SQL",
     "ROS 2", "ROS", "OpenCV", "PyTorch", "TensorFlow", "YOLO", "TensorRT", "Docker", "AWS",
     "Linux", "Git", "MATLAB", "SOLIDWORKS", "Arduino", "Raspberry Pi", "Gazebo", "LiDAR",
+    "CUDA", "Isaac Sim", "MuJoCo", "Jetson", "Bazel", "Kubernetes",
     "Machine learning", "Computer vision", "Embedded systems", "CAD",
 ]
 
@@ -80,36 +81,78 @@ def parse_resume(text):
     }
 
 
+# Two technical questions per kind of role, picked from words in the job title and posting.
+# Based on common interview topics for each field (e.g. robotics interviews often cover
+# open- vs closed-loop control and sim-to-real; software interviews cover fundamentals).
+ROLE_QUESTIONS = [
+    (("robot", "autonom", "perception", "ros", "drone", "rover"), [
+        "What's the difference between open-loop and closed-loop control? Give an example from a robot or system you've worked on.",
+        "A robot works in simulation but fails on the real hardware. How would you track down why?",
+    ]),
+    (("machine learning", " ml ", " ai ", "vision", "model"), [
+        "How would you tell whether a model is overfitting, and what would you do about it?",
+        "How would you decide whether a model is good enough to deploy?",
+    ]),
+    (("data", "analyst", "analytics", "sql", "dashboard"), [
+        "How would you check that the numbers in a report or dashboard are correct?",
+        "Tell me about a time data changed your mind about a decision.",
+    ]),
+    (("electrical", "hardware", "embedded", "firmware", "circuit"), [
+        "What's the difference between polling and interrupts, and when would you use each?",
+        "How would you track down an intermittent fault on a circuit board?",
+    ]),
+    (("mechanical", "cad", "design engineer", "manufactur"), [
+        "How do you check that a design will work before it's built?",
+        "Tell me about a design you had to change after testing. What did you learn?",
+    ]),
+    (("software", "developer", "programmer", "engineer"), [
+        "What's the difference between concurrency and parallelism, and when would you use threads?",
+        "How is a string stored in memory in C compared with Python?",
+    ]),
+]
+DEFAULT_ROLE_QUESTIONS = [
+    "What would you want to accomplish in your first three months in this role?",
+    "How do you prioritize when several tasks are due at the same time?",
+]
+
+
 def generate_questions(parsed, position, company, job_description):
-    """Build interview questions from the parsed résumé and the job details."""
-    role = position or "candidate"
-    org = company or "the company"
+    """A realistic interview: common opening and behavioural questions, two about the résumé,
+    and technical questions about the role."""
+    org = company or "our company"
+    job_text = f" {position} {job_description} ".lower()
     skills = _specific_first(parsed.get("Skills") or [])
     projects = parsed.get("Projects") or []
     jobs = parsed.get("Work Experience") or []
-    wanted = [s for s in KNOWN_SKILLS if job_description and _has(job_description, s)]
+    wanted = _specific_first([s for s in KNOWN_SKILLS if job_description and _has(job_description, s)])
     if "ROS 2" in wanted and "ROS" in wanted:
         wanted.remove("ROS")
-    overlap = _specific_first([s for s in wanted if s in skills])
-    gap = _specific_first([s for s in wanted if s not in skills])
-    shown = [s for s in skills if s not in overlap[:1]]
+    # Ask about a skill the posting wants, preferring one the résumé doesn't show yet.
+    missing = [s for s in wanted if s not in skills]
+    posting_skill = (missing or wanted or [None])[0]
 
-    questions = []
+    about_resume = []
     if projects:
-        questions.append(f"Walk me through your {_as_noun(projects[0])}. What problem did it solve, and what was your part in it?")
-    if shown:
-        questions.append(f"Your résumé lists {shown[0]}. Tell me about the hardest bug you've fixed using it.")
-    if overlap:
-        questions.append(f"The role calls for {overlap[0]}. How have you used it, and what would you do differently now?")
-    if len(projects) > 1:
-        questions.append(f"In your {_as_noun(projects[1])}, what trade-offs did you make, and how did you test that it worked?")
+        about_resume.append(f"Walk me through your {_as_noun(projects[0])}. What was your role, and what would you change if you built it again?")
     if jobs:
-        questions.append(f"What from your experience as {_a(jobs[0])} {jobs[0]} would help you as {_a(role)} {role} at {org}?")
-    if gap:
-        questions.append(f"The posting mentions {gap[0]}, which isn't on your résumé. How would you get up to speed in your first month?")
+        about_resume.append(f"Tell me about your work as {_a(jobs[0])} {jobs[0]}. What's one result you're proud of?")
+    if len(about_resume) < 2 and skills:
+        about_resume.append(f"You list {skills[0]} on your résumé. How have you used it on a real project?")
+
+    technical = next((qs for words, qs in ROLE_QUESTIONS if any(w in job_text for w in words)), DEFAULT_ROLE_QUESTIONS)
+
+    questions = [
+        "Tell me about yourself.",
+        f"Why do you want to work at {org}, and what draws you to this role?",
+        *about_resume,
+        *technical,
+    ]
+    if posting_skill:
+        questions.append(f"The role uses {posting_skill}. How have you used it, or how would you get up to speed?")
     questions += [
-        f"Why do you want to be {_a(role)} {role} at {org} specifically?",
-        "Tell me about a time a teammate disagreed with your technical approach. How did you resolve it?",
-        f"If you joined {org} tomorrow, what would you want to learn in your first 90 days?",
+        "Tell me about the biggest challenge you've faced on a project. What did you do, and what was the result?",
+        "Describe a time you disagreed with a teammate. How did you handle it?",
+        "What's one weakness you're working on, and how?",
+        "Do you have any questions for us?",
     ]
     return questions
