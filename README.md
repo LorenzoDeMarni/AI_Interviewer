@@ -56,12 +56,13 @@ cd AI_Interviewer
    pip install -r requirements.txt
    ```
 
-4. **Set up environment variables:**
-   - Open the `.env` file in the `backend` folder.
+4. **Set up environment variables (optional):**
+   - Create a `.env` file in the `backend` folder.
    - Add your OpenAI API key:
      ```
      OPENAI_API_KEY=your_openai_api_key
      ```
+   - No key? The app runs in **demo mode** (see below).
 
 5. **Start the backend server:**
    ```bash
@@ -93,7 +94,15 @@ cd AI_Interviewer
 
 ---
 
-### 4. Running the Full Application
+### 4. Demo Mode (no API key)
+
+Without an `OPENAI_API_KEY`, or with `DEMO_MODE=1`, the backend skips OpenAI. It still reads your résumé, but the parsed data and the questions come from simple rules and templates in `backend/demo.py`, so the full app works with no key and no cost. The results page notes when demo mode is on.
+
+Other optional settings in `backend/.env`: `OPENAI_MODEL` (default `gpt-3.5-turbo`), `PORT` (default `5000`) and `FRONTEND_ORIGINS` (default `http://localhost:3000,http://127.0.0.1:3000`).
+
+---
+
+### 5. Running the Full Application
 
 - **Frontend**: Available at `http://localhost:3000`.
 - **Backend**: Running at `http://127.0.0.1:5000`.
@@ -106,7 +115,8 @@ When the frontend form is submitted, it communicates with the backend API to gen
 
 1. **Backend Errors**:
    - Ensure your virtual environment is activated before running the server.
-   - Double-check that the OpenAI API key is set correctly in the `.env` file.
+   - Double-check that the OpenAI API key is set correctly in the `.env` file, or use demo mode.
+   - Use Python 3.10–3.12; the pinned packages predate newer versions.
 
 2. **Frontend Errors**:
    - Ensure all dependencies are installed using `npm install`.

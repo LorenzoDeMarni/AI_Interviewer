@@ -5,7 +5,7 @@ function Footer() {
         <footer className="text-center mt-5">
             <p>
                 &copy; 2024 AI Interview Questions Generator. Built with ❤️ by{" "}
-                <a href="/">Lorenzo DeMarni</a>
+                <a href="https://lorenzodemarni.github.io">Lorenzo DeMarni</a>
 
             </p>
         </footer>

@@ -1,15 +1,19 @@
 import React, { useState } from "react";
 
+const API_URL = process.env.REACT_APP_API_URL || "http://127.0.0.1:5000";
+
 function UploadForm({ onQuestionsGenerated }) {
     const [file, setFile] = useState(null);
     const [position, setPosition] = useState("");
     const [company, setCompany] = useState("");
     const [jobDescription, setJobDescription] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!file || !position || !company) {
-            alert("Please fill out all fields and upload a file.");
+            setError("Please fill in the position and company, and upload your résumé.");
             return;
         }
 
@@ -19,21 +23,24 @@ function UploadForm({ onQuestionsGenerated }) {
         formData.append("company", company);
         formData.append("job_description", jobDescription);
 
+        setLoading(true);
+        setError("");
         try {
-            const res = await fetch("http://127.0.0.1:5000/upload-resume", {
+            const res = await fetch(`${API_URL}/upload-resume`, {
                 method: "POST",
                 body: formData,
             });
-
+            const data = await res.json().catch(() => ({}));
             if (res.ok) {
-                const data = await res.json();
-                onQuestionsGenerated(data.interview_questions); // Pass questions to parent
+                onQuestionsGenerated({ questions: data.interview_questions || [], demo: Boolean(data.demo) });
             } else {
-                alert("Failed to generate questions. Try again.");
+                setError(data.error || "Couldn't generate questions. Please try again.");
             }
         } catch (err) {
             console.error("Error:", err);
-            alert("An error occurred. Please try again later.");
+            setError("Couldn't reach the server. Is the backend running?");
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -48,7 +55,7 @@ function UploadForm({ onQuestionsGenerated }) {
                         type="text"
                         id="job-position"
                         className="form-control"
-                        placeholder="Enter the job position"
+                        placeholder="e.g. Robotics Software Intern"
                         value={position}
                         onChange={(e) => setPosition(e.target.value)}
                         required
@@ -62,7 +69,7 @@ function UploadForm({ onQuestionsGenerated }) {
                         type="text"
                         id="company-name"
                         className="form-control"
-                        placeholder="Enter the company name"
+                        placeholder="e.g. Acme Robotics"
                         value={company}
                         onChange={(e) => setCompany(e.target.value)}
                         required
@@ -70,32 +77,44 @@ function UploadForm({ onQuestionsGenerated }) {
                 </div>
                 <div className="mb-3">
                     <label htmlFor="job-description" className="form-label">
-                        Job Description
+                        Job Description <span className="text-muted">(optional)</span>
                     </label>
                     <textarea
                         id="job-description"
                         className="form-control"
                         rows="4"
-                        placeholder="Add a detailed job description (optional)"
+                        placeholder="Paste the job posting for more tailored questions"
                         value={jobDescription}
                         onChange={(e) => setJobDescription(e.target.value)}
                     />
                 </div>
                 <div className="mb-3">
                     <label htmlFor="resume-upload" className="form-label">
-                        Upload Resume
+                        Résumé <span className="text-muted">(PDF or Word)</span>
                     </label>
                     <input
                         type="file"
                         id="resume-upload"
                         className="form-control"
-                        accept=".pdf,.doc,.docx"
+                        accept=".pdf,.docx"
                         onChange={(e) => setFile(e.target.files[0])}
                         required
                     />
                 </div>
-                <button type="submit" className="btn btn-primary w-100">
-                    Upload and Generate
+                {error && (
+                    <div className="alert alert-danger py-2" role="alert">
+                        {error}
+                    </div>
+                )}
+                <button type="submit" className="btn btn-custom w-100" disabled={loading}>
+                    {loading ? (
+                        <>
+                            <span className="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                            Generating questions…
+                        </>
+                    ) : (
+                        "Generate Interview Questions"
+                    )}
                 </button>
             </form>
         </div>

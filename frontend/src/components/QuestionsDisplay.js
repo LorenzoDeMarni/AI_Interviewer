@@ -1,17 +1,22 @@
 import React from "react";
 
-function QuestionsDisplay({ questions }) {
+function QuestionsDisplay({ questions, demo }) {
     if (!questions || questions.length === 0) return null;
 
     return (
-        <div>
-            <h2>Generated Interview Questions</h2>
-            <ul>
+        <section className="questions-container">
+            <h2>Your Interview Questions</h2>
+            {demo && (
+                <p className="demo-note">
+                    Demo mode: sample questions built from your résumé. Add an OpenAI API key for GPT-written ones.
+                </p>
+            )}
+            <ol className="questions-list">
                 {questions.map((question, index) => (
                     <li key={index}>{question}</li>
                 ))}
-            </ul>
-        </div>
+            </ol>
+        </section>
     );
 }
 

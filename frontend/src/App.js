@@ -1,22 +1,20 @@
 import React, { useState } from "react";
 import UploadForm from "./components/UploadForm";
 import QuestionsDisplay from "./components/QuestionsDisplay";
-import Header from "./components/Header"; // Import Header
-import Footer from "./components/Footer"; // Import Footer
+import Header from "./components/Header";
+import Footer from "./components/Footer";
 
 function App() {
-    const [questions, setQuestions] = useState([]); // State to hold questions
+    const [result, setResult] = useState({ questions: [], demo: false });
 
     return (
         <div>
-            <Header /> {/* Use Header */}
+            <Header />
             <main className="container">
-                {/* Pass the callback to UploadForm */}
-                <UploadForm onQuestionsGenerated={(newQuestions) => setQuestions(newQuestions)} />
-                {/* Pass the questions to QuestionsDisplay */}
-                <QuestionsDisplay questions={questions} />
+                <UploadForm onQuestionsGenerated={setResult} />
+                <QuestionsDisplay questions={result.questions} demo={result.demo} />
             </main>
-            <Footer /> {/* Use Footer */}
+            <Footer />
         </div>
     );
 }
